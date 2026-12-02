@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Manager — Save, search &amp; organise your contacts</title>
+<meta name="description" content="Contact Manager app: save, search, edit and delete contacts, with groups and favourites. Built with HTML, CSS, Bootstrap, PHP and MySQL.">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Contact Manager — custom styles (on top of Bootstrap 5).
+   Same styles as assets/css/style.css in the full PHP app. */
+body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; background-color: #F1F5F9; color: #1E293B; }
+.navbar { background-color: #0B3B36; }
+.navbar-brand { font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 0.5rem; }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background-color: #059669; color: #fff; }
+.navbar-text { color: #CBD5E1 !important; font-size: 0.85rem; }
+.hero { background: linear-gradient(120deg, #0B3B36 0%, #059669 100%); color: #fff; padding: 2.25rem 0; margin-bottom: 1.5rem; }
+.hero-title { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+.hero-sub { margin: 0.35rem 0 0; color: #D1FAE5; font-size: 1rem; }
+.btn-add { font-weight: 700; padding: 0.65rem 1.25rem; border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); white-space: nowrap; }
+.btn-add .plus { font-size: 1.15rem; line-height: 1; margin-right: 0.15rem; }
+.btn-primary { background-color: #059669; border-color: #059669; }
+.btn-primary:hover, .btn-primary:focus { background-color: #047857; border-color: #047857; }
+.btn-outline-primary { color: #047857; border-color: #047857; }
+.btn-outline-primary:hover { background-color: #047857; border-color: #047857; color: #fff; }
+.stats-row { margin-bottom: 1.5rem; }
+.stat-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1rem 1.15rem; box-shadow: 0 1px 3px rgba(11, 59, 54, 0.06); height: 100%; }
+.stat-label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; }
+.stat-value { font-size: 1.75rem; font-weight: 800; color: #0B3B36; line-height: 1.2; margin-top: 0.15rem; }
+.stat-value-sm { font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-note { font-size: 0.85rem; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.records-card { border: 1px solid #E2E8F0; border-radius: 14px; box-shadow: 0 1px 3px rgba(11, 59, 54, 0.06); }
+.records-card .card-body { padding: 1.25rem 1.25rem 1rem; }
+.toolbar { margin-bottom: 1.25rem; }
+.toolbar .form-label { font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.3rem; }
+.contact-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1rem 1.15rem; box-shadow: 0 1px 3px rgba(11, 59, 54, 0.06); display: flex; flex-direction: column; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.contact-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(11, 59, 54, 0.12); }
+.avatar { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; flex: 0 0 46px; border-radius: 50%; background-color: #D1FAE5; color: #065F46; font-weight: 700; font-size: 0.95rem; }
+.contact-name { font-size: 1.05rem; font-weight: 700; color: #0B3B36; margin: 0 0 0.3rem; word-break: break-word; }
+.min-w-0 { min-width: 0; }
+.badge-family { background-color: #FCE7F3; color: #9D174D; }
+.badge-friends { background-color: #DBEAFE; color: #1E40AF; }
+.badge-work { background-color: #FEF3C7; color: #92400E; }
+.badge-other { background-color: #E2E8F0; color: #475569; }
+.btn-star { background: none; border: none; padding: 0.1rem 0.25rem; font-size: 1.5rem; line-height: 1; color: #CBD5E1; cursor: pointer; transition: color 0.15s ease, transform 0.15s ease; }
+.btn-star:hover { color: #F59E0B; transform: scale(1.15); }
+.btn-star.is-fav { color: #F59E0B; }
+.contact-details { list-style: none; margin: 0.85rem 0 0; padding: 0.85rem 0 0; border-top: 1px solid #F1F5F9; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.92rem; }
+.contact-details li { display: flex; align-items: flex-start; gap: 0.5rem; word-break: break-word; }
+.detail-icon { color: #059669; flex: 0 0 auto; }
+.contact-details a { color: #1E293B; text-decoration: none; }
+.contact-details a:hover { color: #047857; text-decoration: underline; }
+.contact-notes { color: #64748B; font-size: 0.88rem; }
+.contact-actions { display: flex; gap: 0.5rem; margin-top: auto; padding-top: 0.9rem; }
+.contact-actions .btn { flex: 1; }
+.records-count { margin: 0.9rem 0 0.25rem; font-size: 0.88rem; color: #64748B; }
+.empty-state { text-align: center; padding: 2.5rem 1rem; }
+.empty-title { font-size: 1.1rem; font-weight: 700; color: #0B3B36; margin-bottom: 0.25rem; }
+.empty-text { color: #64748B; margin-bottom: 0; }
+.modal-content { border: none; border-radius: 16px; }
+.modal-header { border-bottom: 1px solid #E2E8F0; }
+.modal-title { font-weight: 700; color: #0B3B36; }
+.modal-footer { border-top: 1px solid #E2E8F0; }
+.form-label { font-weight: 600; font-size: 0.9rem; color: #334155; }
+.invalid-feedback { font-size: 0.85rem; }
+.page-footer { margin-top: 1.75rem; text-align: center; font-size: 0.85rem; color: #64748B; }
+.page-footer code { color: #065F46; background-color: #ECFDF5; padding: 0.1rem 0.35rem; border-radius: 5px; }
+.demo-note { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; border-radius: 12px; padding: 0.75rem 1rem; font-size: 0.88rem; margin-bottom: 1.5rem; }
+@media (max-width: 576px) {
+  .hero { padding: 1.5rem 0; }
+  .hero-title { font-size: 1.6rem; }
+  .stat-value { font-size: 1.45rem; }
+  .btn-add { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#">
+      <span class="brand-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </span>
+      Contact Manager
+    </a>
+    <span class="navbar-text d-none d-sm-block">PHP &middot; MySQL &middot; Project #15</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <h1 class="hero-title">My Contacts</h1>
+      <p class="hero-sub">Save, search and organise your contacts — all stored in a MySQL database.</p>
+    </div>
+    <button type="button" class="btn btn-light btn-add" data-bs-toggle="modal" data-bs-target="#contactModal" data-mode="add">
+      <span class="plus">+</span> Add Contact
+    </button>
+  </div>
+</header>
+
+<main class="container pb-5">
+
+  <div class="demo-note">
+    <strong>Static demo:</strong> this is the GitHub Pages preview of the Contact Manager. It looks and works exactly like the real app, but contacts are saved in your browser (localStorage) instead of MySQL. The full PHP + MySQL version runs on XAMPP — see the README.
+  </div>
+
+  <div id="flashBox"></div>
+
+  <section class="row g-3 stats-row" aria-label="Overview">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Total Contacts</div>
+        <div class="stat-value" id="statTotal">8</div>
+        <div class="stat-note">in the address book</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Favourites</div>
+        <div class="stat-value" id="statFav">3</div>
+        <div class="stat-note">starred contacts</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Groups Used</div>
+        <div class="stat-value" id="statGroups">4</div>
+        <div class="stat-note">Family &middot; Friends &middot; Work &middot; Other</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Latest Contact</div>
+        <div class="stat-value stat-value-sm" id="statLatest">Maryam Siddiqui</div>
+        <div class="stat-note" id="statLatestDate">added today</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card records-card">
+    <div class="card-body">
+
+      <form id="filterForm" class="row g-2 align-items-end toolbar">
+        <div class="col-12 col-md-4">
+          <label for="q" class="form-label">Search</label>
+          <input type="search" class="form-control" id="q" placeholder="Search by name, phone or email&hellip;">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="group" class="form-label">Group</label>
+          <select class="form-select" id="group">
+            <option value="">All groups</option>
+            <option>Family</option>
+            <option>Friends</option>
+            <option>Work</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label for="sort" class="form-label">Sort by</label>
+          <select class="form-select" id="sort">
+            <option value="name">Name A–Z</option>
+            <option value="newest">Newest first</option>
+            <option value="favourites">Favourites first</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex align-items-end gap-2">
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="fav" value="1">
+            <label class="form-check-label" for="fav">&#9733; Favourites only</label>
+          </div>
+          <button type="submit" class="btn btn-primary flex-fill">Search</button>
+          <button type="button" class="btn btn-outline-secondary d-none" id="clearBtn">Clear</button>
+        </div>
+      </form>
+
+      <div class="row g-3" id="contactsGrid"></div>
+
+      <div class="empty-state d-none" id="emptyState">
+        <p class="empty-title">No contacts found</p>
+        <p class="empty-text" id="emptyText">Nothing matches your search.</p>
+      </div>
+
+      <p class="records-count" id="recordsCount"></p>
+
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    Built with HTML &middot; CSS &middot; Bootstrap &middot; PHP &middot; MySQL &mdash; Project #15 in the GitHub portfolio.
+    Contacts are stored in the <code>contact_manager</code> database.
+  </footer>
+</main>
+
+<!-- Add / Edit modal -->
+<div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="contactForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="contactModalLabel">Add Contact</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="fieldId" value="">
+          <div class="mb-3">
+            <label for="fieldFullName" class="form-label">Full Name *</label>
+            <input type="text" class="form-control" id="fieldFullName" placeholder="e.g. Ahmed Raza" maxlength="100" required>
+            <div class="invalid-feedback" id="errFullName"></div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="fieldPhone" class="form-label">Phone *</label>
+              <input type="tel" class="form-control" id="fieldPhone" placeholder="e.g. 0301-2345678" maxlength="20" required>
+              <div class="invalid-feedback" id="errPhone"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="fieldGroup" class="form-label">Group *</label>
+              <select class="form-select" id="fieldGroup" required>
+                <option value="">Select group</option>
+                <option>Family</option>
+                <option>Friends</option>
+                <option>Work</option>
+                <option>Other</option>
+              </select>
+              <div class="invalid-feedback" id="errGroup"></div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="fieldEmail" class="form-label">Email <span class="text-muted">(optional)</span></label>
+            <input type="email" class="form-control" id="fieldEmail" placeholder="e.g. ahmed.raza@gmail.com" maxlength="150">
+            <div class="invalid-feedback" id="errEmail"></div>
+          </div>
+          <div class="mb-3">
+            <label for="fieldNotes" class="form-label">Notes <span class="text-muted">(optional)</span></label>
+            <textarea class="form-control" id="fieldNotes" rows="2" maxlength="500" placeholder="e.g. University friend — call on weekends."></textarea>
+            <div class="invalid-feedback" id="errNotes"></div>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="fieldFavourite" value="1">
+            <label class="form-check-label" for="fieldFavourite">Mark as favourite &#9733;</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="contactSubmitBtn">Add Contact</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">Delete contact?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">This will permanently delete <strong id="deleteName"></strong> from your contacts. This cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================================
+// Demo logic — same 8 sample contacts as database/schema.sql.
+// The full PHP app saves to MySQL; this demo saves to the
+// browser's localStorage so it works on GitHub Pages.
+// ============================================================
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'contact-manager-contacts-v1';
+  var GROUPS = ['Family', 'Friends', 'Work', 'Other'];
+
+  // Same 8 sample contacts as the database seed.
+  var SEED = [
+    { id: 1, full_name: 'Ahmed Raza',      phone: '0301-2345678', email: 'ahmed.raza@gmail.com',      group: 'Family',  favourite: 1, notes: 'Elder brother — call on weekends.', created_at: '2026-12-01' },
+    { id: 2, full_name: 'Fatima Noor',     phone: '0321-7654321', email: 'fatima.noor@gmail.com',     group: 'Friends', favourite: 1, notes: 'University friend, BSCS classmate.', created_at: '2026-12-01' },
+    { id: 3, full_name: 'Bilal Ahmed',     phone: '0333-1122334', email: 'bilal.ahmed@company.com',   group: 'Work',    favourite: 0, notes: 'Office colleague — project lead.', created_at: '2026-12-01' },
+    { id: 4, full_name: 'Ayesha Khan',     phone: '0345-5566778', email: 'ayesha.khan@gmail.com',     group: 'Friends', favourite: 0, notes: 'Met at the coding bootcamp.', created_at: '2026-12-01' },
+    { id: 5, full_name: 'Usman Ali',       phone: '0300-9988776', email: '',                          group: 'Family',  favourite: 0, notes: 'Cousin — lives in Lahore.', created_at: '2026-12-01' },
+    { id: 6, full_name: 'Zainab Tariq',    phone: '0312-4455667', email: 'zainab.tariq@company.com',  group: 'Work',    favourite: 1, notes: 'Manager — only call during office hours.', created_at: '2026-12-01' },
+    { id: 7, full_name: 'Hassan Malik',    phone: '0322-3344556', email: 'hassan.malik@gmail.com',    group: 'Friends', favourite: 0, notes: 'Childhood friend from Gujrat.', created_at: '2026-12-01' },
+    { id: 8, full_name: 'Maryam Siddiqui', phone: '0331-7788990', email: 'maryam.siddiqui@gmail.com', group: 'Other',   favourite: 0, notes: 'Neighbour — borrowed my charger.', created_at: '2026-12-01' }
+  ];
+
+  var contacts = load();
+  var deleteId = null;
+
+  function load() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length) { return saved; }
+    } catch (e) { /* corrupted storage — fall back to seed */ }
+    return SEED.slice();
+  }
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function initials(name) {
+    var words = name.trim().split(/\s+/);
+    return (words[0].charAt(0) + (words[1] ? words[1].charAt(0) : '')).toUpperCase();
+  }
+  function groupClass(group) {
+    return { Family: 'badge-family', Friends: 'badge-friends', Work: 'badge-work', Other: 'badge-other' }[group] || 'badge-other';
+  }
+  function formatPhone(digits) {
+    var d = digits.replace(/\D/g, '').slice(0, 11);
+    return d.length > 4 ? d.slice(0, 4) + '-' + d.slice(4) : d;
+  }
+  function isValidPhone(phone) {
+    return /^03\d{9}$/.test(phone.replace(/\D/g, ''));
+  }
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  // ---------- Render ----------
+  var grid = document.getElementById('contactsGrid');
+  var emptyState = document.getElementById('emptyState');
+  var recordsCount = document.getElementById('recordsCount');
+  var clearBtn = document.getElementById('clearBtn');
+
+  function getFilters() {
+    return {
+      q: document.getElementById('q').value.trim().toLowerCase(),
+      group: document.getElementById('group').value,
+      sort: document.getElementById('sort').value,
+      favOnly: document.getElementById('fav').checked
+    };
+  }
+
+  function render() {
+    var f = getFilters();
+    var hasFilters = f.q !== '' || f.group !== '' || f.favOnly || f.sort !== 'name';
+    clearBtn.classList.toggle('d-none', !hasFilters);
+
+    var list = contacts.filter(function (c) {
+      if (f.favOnly && !c.favourite) { return false; }
+      if (f.group && c.group !== f.group) { return false; }
+      if (f.q) {
+        var hay = (c.full_name + ' ' + c.phone + ' ' + (c.email || '')).toLowerCase();
+        if (hay.indexOf(f.q) === -1) { return false; }
+      }
+      return true;
+    });
+
+    if (f.sort === 'newest') {
+      list.sort(function (a, b) { return b.id - a.id; });
+    } else if (f.sort === 'favourites') {
+      list.sort(function (a, b) { return (b.favourite - a.favourite) || a.full_name.localeCompare(b.full_name); });
+    } else {
+      list.sort(function (a, b) { return a.full_name.localeCompare(b.full_name); });
+    }
+
+    // Stats are always about ALL contacts (like the PHP app).
+    document.getElementById('statTotal').textContent = contacts.length;
+    document.getElementById('statFav').textContent = contacts.filter(function (c) { return c.favourite; }).length;
+    document.getElementById('statGroups').textContent = new Set(contacts.map(function (c) { return c.group; })).size;
+    var latest = contacts.slice().sort(function (a, b) { return b.id - a.id; })[0];
+    document.getElementById('statLatest').textContent = latest ? latest.full_name : '—';
+    document.getElementById('statLatestDate').textContent = latest ? 'added ' + latest.created_at : 'no contacts yet';
+
+    grid.innerHTML = list.map(function (c) {
+      return '' +
+      '<div class="col-12 col-md-6 col-lg-4">' +
+        '<article class="contact-card h-100">' +
+          '<div class="d-flex align-items-start gap-2">' +
+            '<span class="avatar">' + esc(initials(c.full_name)) + '</span>' +
+            '<div class="flex-grow-1 min-w-0">' +
+              '<h2 class="contact-name">' + esc(c.full_name) + '</h2>' +
+              '<span class="badge ' + groupClass(c.group) + '">' + esc(c.group) + '</span>' +
+            '</div>' +
+            '<button type="button" class="btn-star' + (c.favourite ? ' is-fav' : '') + '" data-star="' + c.id + '"' +
+              ' title="' + (c.favourite ? 'Remove from favourites' : 'Mark as favourite') + '"' +
+              ' aria-label="' + (c.favourite ? 'Remove from favourites' : 'Mark as favourite') + '">&#9733;</button>' +
+          '</div>' +
+          '<ul class="contact-details">' +
+            '<li><span class="detail-icon">&#9742;</span><a href="tel:' + esc(c.phone.replace('-', '')) + '">' + esc(c.phone) + '</a></li>' +
+            '<li><span class="detail-icon">&#9993;</span>' +
+              (c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '<span class="text-muted">No email saved</span>') +
+            '</li>' +
+            (c.notes ? '<li class="contact-notes"><span class="detail-icon">&#9998;</span><span>' + esc(c.notes) + '</span></li>' : '') +
+          '</ul>' +
+          '<div class="contact-actions">' +
+            '<button type="button" class="btn btn-sm btn-outline-primary" data-edit="' + c.id + '">Edit</button>' +
+            '<button type="button" class="btn btn-sm btn-outline-danger" data-delete="' + c.id + '">Delete</button>' +
+          '</div>' +
+        '</article>' +
+      '</div>';
+    }).join('');
+
+    emptyState.classList.toggle('d-none', list.length !== 0);
+    document.getElementById('emptyText').textContent = hasFilters
+      ? 'Nothing matches your search. Clear the filters to see all contacts.'
+      : 'Your address book is empty. Click Add Contact to save the first one.';
+    recordsCount.textContent = 'Showing ' + list.length + ' of ' + contacts.length +
+      ' contact' + (contacts.length === 1 ? '' : 's') + (hasFilters ? ' matching your search' : '');
+  }
+
+  // ---------- Flash message ----------
+  function flash(type, message) {
+    document.getElementById('flashBox').innerHTML =
+      '<div class="alert alert-' + type + ' alert-dismissible fade show mt-4" role="alert">' +
+      esc(message) +
+      '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+  }
+
+  // ---------- Filters ----------
+  document.getElementById('filterForm').addEventListener('submit', function (e) { e.preventDefault(); render(); });
+  ['q', 'group', 'sort', 'fav'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', render);
+  });
+  document.getElementById('q').addEventListener('input', render);
+  clearBtn.addEventListener('click', function () {
+    document.getElementById('q').value = '';
+    document.getElementById('group').value = '';
+    document.getElementById('sort').value = 'name';
+    document.getElementById('fav').checked = false;
+    render();
+  });
+
+  // ---------- Star / Edit / Delete (event delegation) ----------
+  grid.addEventListener('click', function (e) {
+    var star = e.target.closest('[data-star]');
+    if (star) {
+      var c = contacts.find(function (x) { return x.id === +star.getAttribute('data-star'); });
+      if (c) { c.favourite = c.favourite ? 0 : 1; save(); render(); }
+      return;
+    }
+    var editBtn = e.target.closest('[data-edit]');
+    if (editBtn) { openModal('edit', +editBtn.getAttribute('data-edit')); return; }
+    var delBtn = e.target.closest('[data-delete]');
+    if (delBtn) {
+      deleteId = +delBtn.getAttribute('data-delete');
+      var c2 = contacts.find(function (x) { return x.id === deleteId; });
+      document.getElementById('deleteName').textContent = c2 ? c2.full_name : '';
+      new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+  });
+
+  document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+    contacts = contacts.filter(function (c) { return c.id !== deleteId; });
+    save();
+    bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+    flash('success', 'Contact deleted successfully.');
+    render();
+  });
+
+  // ---------- Add / Edit modal ----------
+  var contactModal = document.getElementById('contactModal');
+  var modalTitle = document.getElementById('contactModalLabel');
+  var submitBtn = document.getElementById('contactSubmitBtn');
+  var phoneInput = document.getElementById('fieldPhone');
+
+  function setError(fieldId, errId, message) {
+    var input = document.getElementById(fieldId);
+    document.getElementById(errId).textContent = message || '';
+    input.classList.toggle('is-invalid', !!message);
+    return !message;
+  }
+
+  function openModal(mode, id) {
+    var form = document.getElementById('contactForm');
+    form.reset();
+    ['fieldFullName', 'fieldPhone', 'fieldEmail', 'fieldGroup', 'fieldNotes'].forEach(function (f) {
+      document.getElementById(f).value = '';
+    });
+    document.getElementById('fieldFavourite').checked = false;
+    ['errFullName', 'errPhone', 'errEmail', 'errGroup', 'errNotes'].forEach(function (e) {
+      document.getElementById(e).textContent = '';
+    });
+    document.querySelectorAll('#contactForm .is-invalid').forEach(function (el) { el.classList.remove('is-invalid'); });
+
+    if (mode === 'edit') {
+      var c = contacts.find(function (x) { return x.id === id; });
+      if (!c) { return; }
+      document.getElementById('fieldId').value = c.id;
+      document.getElementById('fieldFullName').value = c.full_name;
+      document.getElementById('fieldPhone').value = c.phone;
+      document.getElementById('fieldEmail').value = c.email || '';
+      document.getElementById('fieldGroup').value = c.group;
+      document.getElementById('fieldNotes').value = c.notes || '';
+      document.getElementById('fieldFavourite').checked = !!c.favourite;
+      modalTitle.textContent = 'Edit Contact';
+      submitBtn.textContent = 'Save Changes';
+    } else {
+      document.getElementById('fieldId').value = '';
+      modalTitle.textContent = 'Add Contact';
+      submitBtn.textContent = 'Add Contact';
+    }
+    new bootstrap.Modal(contactModal).show();
+  }
+
+  document.querySelector('[data-bs-target="#contactModal"]').addEventListener('click', function () { openModal('add'); });
+
+  phoneInput.addEventListener('input', function () {
+    phoneInput.value = formatPhone(phoneInput.value);
+  });
+
+  document.getElementById('contactForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = document.getElementById('fieldId').value;
+    var fullName = document.getElementById('fieldFullName').value.trim();
+    var phone = formatPhone(document.getElementById('fieldPhone').value);
+    var email = document.getElementById('fieldEmail').value.trim();
+    var group = document.getElementById('fieldGroup').value;
+    var notes = document.getElementById('fieldNotes').value.trim();
+    var favourite = document.getElementById('fieldFavourite').checked ? 1 : 0;
+
+    var ok = true;
+    ok = setError('fieldFullName', 'errFullName',
+      fullName === '' ? 'Full name is required.' :
+      fullName.length < 3 ? 'Full name must be at least 3 characters.' : '') && ok;
+    ok = setError('fieldPhone', 'errPhone',
+      phone === '' ? 'Phone is required.' :
+      !isValidPhone(phone) ? 'Phone must be a Pakistani mobile: 03XX-XXXXXXX (11 digits starting with 03).' : '') && ok;
+    ok = setError('fieldEmail', 'errEmail',
+      email !== '' && !isValidEmail(email) ? 'Please enter a valid email address.' : '') && ok;
+    ok = setError('fieldGroup', 'errGroup',
+      GROUPS.indexOf(group) === -1 ? 'Please select a group.' : '') && ok;
+    ok = setError('fieldNotes', 'errNotes',
+      notes.length > 500 ? 'Notes must be 500 characters or less.' : '') && ok;
+
+    // Duplicate phone / email check (same rule as the PHP app).
+    if (ok) {
+      var dupPhone = contacts.find(function (c) { return c.phone === phone && String(c.id) !== id; });
+      if (dupPhone) { ok = setError('fieldPhone', 'errPhone', 'A contact with this phone number already exists.') && ok; }
+      if (email !== '') {
+        var dupEmail = contacts.find(function (c) { return c.email === email && String(c.id) !== id; });
+        if (dupEmail) { ok = setError('fieldEmail', 'errEmail', 'A contact with this email already exists.') && ok; }
+      }
+    }
+    if (!ok) { return; }
+
+    var today = new Date().toISOString().slice(0, 10);
+    if (id) {
+      var c = contacts.find(function (x) { return String(x.id) === id; });
+      c.full_name = fullName; c.phone = phone; c.email = email;
+      c.group = group; c.notes = notes; c.favourite = favourite;
+      flash('success', 'Contact updated successfully: ' + fullName + '.');
+    } else {
+      var nextId = contacts.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1;
+      contacts.push({ id: nextId, full_name: fullName, phone: phone, email: email,
+        group: group, favourite: favourite, notes: notes, created_at: today });
+      flash('success', 'Contact added successfully: ' + fullName + ' (' + phone + ').');
+    }
+    save();
+    bootstrap.Modal.getInstance(contactModal).hide();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

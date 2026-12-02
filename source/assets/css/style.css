@@ -1,0 +1,345 @@
+/* ============================================================
+   Contact Manager — custom styles (on top of Bootstrap 5)
+   Palette: deep teal #0B3B36, emerald accent #059669,
+   page background slate #F1F5F9, white cards.
+   ============================================================ */
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background-color: #F1F5F9;
+  color: #1E293B;
+}
+
+/* ---------- Top bar ---------- */
+.navbar {
+  background-color: #0B3B36;
+}
+.navbar-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: #059669;
+  color: #fff;
+}
+.navbar-text {
+  color: #CBD5E1 !important;
+  font-size: 0.85rem;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(120deg, #0B3B36 0%, #059669 100%);
+  color: #fff;
+  padding: 2.25rem 0;
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.hero-sub {
+  margin: 0.35rem 0 0;
+  color: #D1FAE5;
+  font-size: 1rem;
+}
+.btn-add {
+  font-weight: 700;
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+.btn-add .plus {
+  font-size: 1.15rem;
+  line-height: 1;
+  margin-right: 0.15rem;
+}
+.btn-primary {
+  background-color: #059669;
+  border-color: #059669;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #047857;
+  border-color: #047857;
+}
+.btn-outline-primary {
+  color: #047857;
+  border-color: #047857;
+}
+.btn-outline-primary:hover {
+  background-color: #047857;
+  border-color: #047857;
+  color: #fff;
+}
+
+/* ---------- Stat cards ---------- */
+.stats-row {
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 1px 3px rgba(11, 59, 54, 0.06);
+  height: 100%;
+}
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+}
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0B3B36;
+  line-height: 1.2;
+  margin-top: 0.15rem;
+}
+.stat-value-sm {
+  font-size: 1.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat-note {
+  font-size: 0.85rem;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Contacts card ---------- */
+.records-card {
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(11, 59, 54, 0.06);
+}
+.records-card .card-body {
+  padding: 1.25rem 1.25rem 1rem;
+}
+.toolbar {
+  margin-bottom: 1.25rem;
+}
+.toolbar .form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.3rem;
+}
+
+/* ---------- Contact cards ---------- */
+.contact-card {
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 1px 3px rgba(11, 59, 54, 0.06);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.contact-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(11, 59, 54, 0.12);
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 50%;
+  background-color: #D1FAE5;
+  color: #065F46;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.contact-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0B3B36;
+  margin: 0 0 0.3rem;
+  word-break: break-word;
+}
+.min-w-0 {
+  min-width: 0;
+}
+
+/* Group badges — one colour per group */
+.badge-family {
+  background-color: #FCE7F3;
+  color: #9D174D;
+}
+.badge-friends {
+  background-color: #DBEAFE;
+  color: #1E40AF;
+}
+.badge-work {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+.badge-other {
+  background-color: #E2E8F0;
+  color: #475569;
+}
+
+/* Favourite star */
+.star-form {
+  margin: 0;
+}
+.btn-star {
+  background: none;
+  border: none;
+  padding: 0.1rem 0.25rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #CBD5E1;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+.btn-star:hover {
+  color: #F59E0B;
+  transform: scale(1.15);
+}
+.btn-star.is-fav {
+  color: #F59E0B;
+}
+
+/* Contact details */
+.contact-details {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid #F1F5F9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+}
+.contact-details li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  word-break: break-word;
+}
+.detail-icon {
+  color: #059669;
+  flex: 0 0 auto;
+}
+.contact-details a {
+  color: #1E293B;
+  text-decoration: none;
+}
+.contact-details a:hover {
+  color: #047857;
+  text-decoration: underline;
+}
+.contact-notes {
+  color: #64748B;
+  font-size: 0.88rem;
+}
+
+/* Card actions */
+.contact-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+}
+.contact-actions .btn {
+  flex: 1;
+}
+
+.records-count {
+  margin: 0.9rem 0 0.25rem;
+  font-size: 0.88rem;
+  color: #64748B;
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+.empty-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0B3B36;
+  margin-bottom: 0.25rem;
+}
+.empty-text {
+  color: #64748B;
+  margin-bottom: 0;
+}
+
+/* ---------- Modals ---------- */
+.modal-content {
+  border: none;
+  border-radius: 16px;
+}
+.modal-header {
+  border-bottom: 1px solid #E2E8F0;
+}
+.modal-title {
+  font-weight: 700;
+  color: #0B3B36;
+}
+.modal-footer {
+  border-top: 1px solid #E2E8F0;
+}
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #334155;
+}
+.invalid-feedback {
+  font-size: 0.85rem;
+}
+
+/* ---------- Footer ---------- */
+.page-footer {
+  margin-top: 1.75rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #64748B;
+}
+.page-footer code {
+  color: #065F46;
+  background-color: #ECFDF5;
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 576px) {
+  .hero {
+    padding: 1.5rem 0;
+  }
+  .hero-title {
+    font-size: 1.6rem;
+  }
+  .stat-value {
+    font-size: 1.45rem;
+  }
+  .btn-add {
+    width: 100%;
+  }
+}
